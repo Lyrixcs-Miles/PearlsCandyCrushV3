@@ -518,7 +518,8 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
 .footer-credit:hover .credit-spark { rotate: 180deg; }
 .credit-copy { display: grid; min-width: 0; line-height: 1.2; }
 .credit-copy strong { font-size: 18px; }
-.credit-copy small { font-size: 14px; opacity: .75; }
+.credit-copy small { font-size: 14px; color: #ffffffbf; }
+.credit-copy small b { color: var(--pink-soft); font-weight: 800; }
 .credit-cta { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; padding: 10px 18px; border-radius: 999px; background: #fff; color: var(--maroon); font-weight: 800; font-size: 16px; }
 .credit-cta svg { transition: translate .2s ease; }
 .footer-credit:hover .credit-cta svg { translate: 3px -3px; }

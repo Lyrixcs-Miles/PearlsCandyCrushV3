@@ -163,7 +163,7 @@ export function SiteFooter() {
         <span className="credit-spark" aria-hidden="true"><Sparkles size={18} /></span>
         <span className="credit-copy">
           <strong>Want a website like this one?</strong>
-          <small>{PORTFOLIO_URL.replace('https://', '')}</small>
+          <small>Site by <b>Azhyre</b> · {PORTFOLIO_URL.replace('https://', '')}</small>
         </span>
         <span className="credit-cta">Get yours made <ArrowUpRight size={18} /></span>
       </a>
