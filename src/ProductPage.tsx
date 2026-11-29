@@ -12,6 +12,7 @@ interface ProductPageProps {
 }
 
 const QUICK = [1, 3, 5, 10];
+const PHONE = '(max-width: 760px)';
 const pad = (n: number) => String(n).padStart(2, '0');
 const delay = (ms: number) => ({ '--d': `${ms}ms` } as CSSProperties);
 const byId = (id: string) => PRODUCTS.find(p => p.id === id)!;
@@ -22,6 +23,8 @@ export default function ProductPage({ product, onAdd, onBuy, productHref }: Prod
   const [top, setTop] = useState(FLAVOURS[3].colour);
   const [bottom, setBottom] = useState(FLAVOURS[0].colour);
   const [barShown, setBarShown] = useState(false);
+  // On phones the buy bar stays on screen the whole time, so buying never needs a scroll.
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const buyRef = useRef<HTMLDivElement>(null);
 
@@ -40,6 +43,14 @@ export default function ProductPage({ product, onAdd, onBuy, productHref }: Prod
     return () => { observer.disconnect(); setBarShown(false); };
   }, [product.id]);
 
+  useEffect(() => {
+    const query = window.matchMedia(PHONE);
+    const sync = () => setPhone(query.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+
+  const showBar = barShown || phone;
   const index = PRODUCTS.findIndex(p => p.id === product.id);
   const prev = PRODUCTS[(index - 1 + PRODUCTS.length) % PRODUCTS.length];
   const next = PRODUCTS[(index + 1) % PRODUCTS.length];
@@ -166,9 +177,10 @@ export default function ProductPage({ product, onAdd, onBuy, productHref }: Prod
         </ul>
       </section>
 
-      <div className={`buybar${barShown ? ' is-shown' : ''}`} inert={!barShown}>
+      <div className={`buybar${showBar ? ' is-shown' : ''}`} inert={!showBar}>
         <img src={product.image} alt="" />
         <p><strong>{product.name}</strong><small>{qty} × {rand(product.price)}{note ? ` · ${note}` : ''}</small></p>
+        <button type="button" className="buybar-add" aria-label={`Add ${qty} to bag`} onClick={() => onAdd(product, qty, note)}><Plus size={20} strokeWidth={2.5} /></button>
         <button type="button" className="btn btn-primary" onClick={() => onBuy(product, qty, note)}><ShoppingBag size={18} /> Buy · {total}</button>
       </div>
     </main>

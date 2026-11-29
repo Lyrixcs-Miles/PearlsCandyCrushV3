@@ -373,7 +373,9 @@ body:has(.site-header.is-hidden) .product-stage { top: 20px; }
 .buybar p { display: grid; min-width: 0; margin: 0; line-height: 1.15; }
 .buybar strong { font-size: 18px; }
 .buybar small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; opacity: .8; }
-.buybar .btn { flex: none; margin-left: auto; }
+.buybar-add { display: grid; place-items: center; flex: none; width: 46px; height: 46px; margin-left: auto; border: 2px solid #ffffff59; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: background .2s, transform .2s; }
+.buybar-add:hover { background: #ffffff1f; transform: translateY(-2px); }
+.buybar .btn { flex: none; }
 body:has(.buybar.is-shown) .toast { bottom: 92px; }
 body:has(.buybar) .site-footer { padding-bottom: 100px; }
 
@@ -383,7 +385,7 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
 
 @media (max-width: 760px) {
   .product-main { grid-template-columns: 1fr; }
-  .product-stage { position: relative; top: auto; height: min(54svh, 440px); min-height: 320px; border-radius: 28px; }
+  .product-stage { position: relative; top: auto; height: min(40svh, 320px); min-height: 250px; border-radius: 28px; }
   .product-info { display: block; min-height: 0; }
   .stage-mix { width: 76px; padding: 8px 4px 6px; border-radius: 18px; }
   .stage-mix .slushie-cup { width: 46px; }
@@ -402,6 +404,34 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
   .product-more { margin-top: 56px; }
   .product-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .product-more a { padding: 12px 14px 14px; border-radius: 22px; }
+  /* Phones: buying first. Short stage, name + price on one line, choices next, extras after;
+     the buy bar stays pinned to the bottom so it never takes a scroll to reach. */
+  .product-main { gap: 16px; margin-top: 8px; }
+  .product-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 12px; text-align: left; }
+  .product-info > * { grid-column: 1 / -1; }
+  .product-info .eyebrow { display: none; }
+  .product-info h1 { grid-column: 1; font-size: clamp(38px, 11vw, 52px); }
+  .product-price { grid-column: 2; margin: 0 0 2px; font-size: 38px; text-align: right; }
+  .product-price small { display: block; font-size: 14px; }
+  .product-desc { margin: 8px 0 14px; font-size: 16px; }
+  .product-mix { order: 1; margin-bottom: 14px; padding: 12px 0 4px 12px; overflow: hidden; }
+  .product-mix-head { justify-content: space-between; margin: 0 12px 6px 0; }
+  .product-mix-title { font-size: 18px; }
+  .product-mix .picker { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .product-mix .picker legend { float: left; width: 58px; font-size: 18px; }
+  .product-mix .picker > div, .product-inside { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .product-mix .picker > div { padding: 2px 12px 6px 2px; }
+  .product-mix .picker label, .product-inside li { flex: none; }
+  .product-qty { order: 2; justify-content: flex-start; margin-bottom: 4px; }
+  .product-qty-label, .product-buy { display: none; }
+  .product-inside { order: 3; margin: 10px 0 0; padding: 2px 2px 6px; }
+  .product-inside li { padding: 6px 12px 6px 8px; font-size: 14px; }
+  .product-facts { order: 4; margin-top: 12px; }
+  .product-facts li { padding: 10px 12px; }
+  .product-facts small { font-size: 14px; }
+  .buybar { bottom: max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+  .buybar .btn { min-height: 46px; padding: 0 16px; font-size: 16px; }
+  .buybar strong { font-size: 16px; }
   .tile-name { font-size: 22px; }
   .tile-foot b { font-size: 18px; }
 }
