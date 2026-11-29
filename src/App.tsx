@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
 import Landing from './Landing';
@@ -158,16 +158,18 @@ export default function App() {
   const mixer = (
     <section id="mix" className="mix" aria-labelledby="mix-title">
       <div className="mix-copy">
-        <p className="badge">Slushies · {rand(slushie.price)} each</p>
-        <h2 id="mix-title">Mix your own flavours!</h2>
-        <p className="mix-hint">Choose a flavour for the top and another for the bottom.</p>
-        <FlavourPicker label="Top" value={top} onChange={setTop} />
-        <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
-        <button type="button" className="btn btn-primary btn-big" onClick={() => add(slushie, 1, mixNote)}>
+        <p className="badge" data-reveal>Slushies · {rand(slushie.price)} each</p>
+        <h2 id="mix-title" data-reveal style={{ '--d': '80ms' } as CSSProperties}>Mix your own flavours!</h2>
+        <p className="mix-hint" data-reveal style={{ '--d': '160ms' } as CSSProperties}>Choose a flavour for the top and another for the bottom.</p>
+        <div data-reveal style={{ '--d': '240ms' } as CSSProperties}>
+          <FlavourPicker label="Top" value={top} onChange={setTop} />
+          <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
+        </div>
+        <button type="button" className="btn btn-primary btn-big" data-reveal="pop" style={{ '--d': '340ms' } as CSSProperties} onClick={() => add(slushie, 1, mixNote)}>
           <Plus size={20} /> Add slushie · {rand(slushie.price)}
         </button>
       </div>
-      <div className="mix-visual"><SlushieCup top={top} bottom={bottom} /></div>
+      <div className="mix-visual" data-reveal="right" style={{ '--d': '120ms' } as CSSProperties}><SlushieCup top={top} bottom={bottom} /></div>
     </section>
   );
 
