@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Heart, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { ArrowRight, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
 import Landing from './Landing';
 import Shop from './Shop';
 import ProductPage from './ProductPage';
+import { SiteFooter, Ticker, VisitSection } from './Visit';
 import { FLAVOURS, PRODUCTS, rand, type Product } from './products';
 import { FlavourPicker, SlushieCup, flavourName } from './Slushie';
-import { ADDRESS, ADDRESS_NOTE, BRAND, MAPS_URL, TAGLINE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
+import { BRAND, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
 
 interface BagLine { key: string; productId: string; note?: string; qty: number; }
 type Route = { page: 'landing' } | { page: 'shop'; id?: string } | { page: 'product'; product: Product };
@@ -187,26 +188,9 @@ export default function App() {
         )}
       </div>
 
-      <section id="visit" className="visit" aria-labelledby="visit-title">
-        <h2 id="visit-title">Come say hi</h2>
-        <div className="visit-grid">
-          <a className="visit-card" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
-            <MapPin size={30} />
-            <span><strong>{ADDRESS}</strong><small>{ADDRESS_NOTE}</small></span>
-          </a>
-          <a className="visit-card" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={30} />
-            <span><strong>WhatsApp {WHATSAPP_DISPLAY}</strong><small>Send us your order</small></span>
-          </a>
-        </div>
-        <p className="support">Support Small Business <Heart size={20} fill="currentColor" /></p>
-      </section>
-
-      <footer className="site-footer">
-        <Logo className="footer-logo" />
-        <p>{TAGLINE} ♡</p>
-        <p className="footer-small">© {new Date().getFullYear()} {BRAND}</p>
-      </footer>
+      <Ticker />
+      <VisitSection />
+      <SiteFooter />
 
       <div className={`toast${toast ? ' toast-show' : ''}`} role="status" aria-live="polite">
         {toast && <>{toast}<button type="button" onClick={() => bagRef.current?.showModal()}>View bag</button></>}
