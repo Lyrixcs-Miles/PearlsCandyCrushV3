@@ -27,6 +27,10 @@
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-space) + 8px); }
+/* Nothing may widen the page sideways (e.g. things waiting to slide in from the edge). `clip` rather
+   than `hidden` on body so it doesn't become a scroll box and break the sticky product stage. */
+html { overflow-x: hidden; overflow-x: clip; }
+body { overflow-x: clip; }
 body { margin: 0; background: var(--cream); color: var(--maroon); font-family: var(--font-body); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 
