@@ -49,15 +49,35 @@ a { color: inherit; }
 
 /* Header */
 /* Floating glass pill: sits above the hero so the colours show through */
-.site-header { position: fixed; top: var(--nav-gap); left: 16px; right: 16px; z-index: 50; display: flex; align-items: center; gap: 24px; max-width: 1240px; height: var(--header-h); margin: 0 auto; padding: 0 10px 0 24px; box-sizing: border-box; border: 1px solid #ffffff8c; border-radius: 999px; background: color-mix(in srgb, var(--cream) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 10px 30px -12px #6d010a40, inset 0 1px 0 #ffffffb3; transition: background .3s ease, box-shadow .3s ease; }
+.site-header { position: fixed; top: var(--nav-gap); left: 16px; right: 16px; z-index: 50; display: flex; align-items: center; gap: 24px; max-width: 1240px; height: var(--header-h); margin: 0 auto; padding: 0 10px 0 24px; box-sizing: border-box; border: 1px solid #ffffff8c; border-radius: 999px; background: color-mix(in srgb, var(--cream) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 10px 30px -12px #6d010a40, inset 0 1px 0 #ffffffb3; transition: background .35s ease, box-shadow .35s ease, height .35s ease, translate .5s cubic-bezier(.2, .8, .2, 1); animation: nav-drop .8s cubic-bezier(.2, 1.3, .35, 1) .1s backwards; }
 .site-header-shop { background: color-mix(in srgb, var(--cream) 72%, transparent); }
-.header-logo { display: block; width: 136px; flex: none; }
+/* Once the page moves: slimmer and more solid, so busy content underneath doesn't show through */
+.site-header.is-scrolled { height: calc(var(--header-h) - 8px); background: color-mix(in srgb, var(--cream) 90%, transparent); box-shadow: 0 16px 36px -16px #6d010a66, inset 0 1px 0 #fff; }
+/* Scrolling down tucks it away; scrolling up (or tabbing into it) brings it back */
+.site-header.is-hidden { translate: 0 calc(-100% - var(--nav-gap) - 16px); box-shadow: none; }
+.site-header.is-hidden:focus-within { translate: 0 0; }
+/* Reading progress line along the bottom of the pill */
+.site-header::after { content: ''; position: absolute; left: 30px; right: 30px; bottom: -1px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--pink), var(--cream-soda)); transform: scaleX(var(--progress, 0)); transform-origin: left; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.site-header.is-scrolled::after { opacity: 1; }
+.header-logo { display: block; width: 136px; flex: none; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); animation: nav-item .5s cubic-bezier(.2, .8, .2, 1) .3s backwards; }
+.header-logo:hover { transform: rotate(-4deg) scale(1.06); }
 .header-logo svg { width: 100%; height: auto; display: block; }
 .site-header nav { display: flex; gap: 4px; margin-left: auto; }
-.site-header nav a { padding: 10px 16px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: background .2s ease, color .2s ease; }
-.site-header nav a:hover, .site-header nav a[aria-current='page'] { background: #ffffffa6; color: var(--pink); }
-.bag-button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 16px; border: 0; border-radius: 999px; background: var(--maroon); color: #fff; font: 700 17px var(--font-body); cursor: pointer; }
-.bag-count { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px; background: var(--pink); }
+.site-header nav a { position: relative; padding: 10px 16px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: color .2s ease; animation: nav-item .5s cubic-bezier(.2, .8, .2, 1) .4s backwards; }
+.site-header nav a:nth-child(2) { animation-delay: .48s; }
+.site-header nav a:nth-child(3) { animation-delay: .56s; }
+/* Soft pill that pops in behind the link on hover */
+.site-header nav a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; opacity: 0; scale: .55; transition: opacity .25s ease, scale .4s cubic-bezier(.3, 1.6, .5, 1); }
+.site-header nav a:hover, .site-header nav a[aria-current='page'] { color: var(--pink); }
+.site-header nav a:hover::before, .site-header nav a[aria-current='page']::before { opacity: .8; scale: 1; }
+.bag-button { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px 0 16px; border: 0; border-radius: 999px; background: var(--maroon); color: #fff; font: 700 17px var(--font-body); cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; animation: nav-item .5s cubic-bezier(.2, .8, .2, 1) .64s backwards; }
+.bag-button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px #6d010aa6; }
+.bag-button:hover svg { animation: bag-wiggle .5s ease; }
+.bag-count { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px; background: var(--pink); animation: count-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes nav-drop { from { transform: translateY(-140%) scale(.9); opacity: 0; } }
+@keyframes nav-item { from { transform: translateY(-10px); opacity: 0; } }
+@keyframes bag-wiggle { 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -5deg; } }
+@keyframes count-pop { 0% { scale: .4; } 60% { scale: 1.25; } 100% { scale: 1; } }
 
 /* Shared colour animation (product page tint + glow, shop background) */
 @property --hero-tint { syntax: '<color>'; inherits: true; initial-value: #FCEBE1; }
@@ -260,7 +280,8 @@ a { color: inherit; }
 .product-main { --stage-h: clamp(420px, calc(100svh - var(--nav-space) - 90px), 640px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4.5vw, 64px); max-width: 1180px; margin: 14px auto 0; }
 
 /* Stage: the treat on its bold shop colour, carried over from the carousel */
-.product-stage { position: sticky; top: calc(var(--nav-space) + 8px); height: var(--stage-h); container-type: size; transition: --stage .5s ease; overflow: hidden; isolation: isolate; border-radius: 36px; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, #fff 24%, var(--stage)) 0%, var(--stage) 64%); box-shadow: 0 26px 50px -26px color-mix(in srgb, var(--stage) 75%, #000); animation: stage-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+.product-stage { position: sticky; top: calc(var(--nav-space) + 8px); height: var(--stage-h); container-type: size; transition: --stage .5s ease, top .5s cubic-bezier(.2, .8, .2, 1); overflow: hidden; isolation: isolate; border-radius: 36px; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, #fff 24%, var(--stage)) 0%, var(--stage) 64%); box-shadow: 0 26px 50px -26px color-mix(in srgb, var(--stage) 75%, #000); animation: stage-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+body:has(.site-header.is-hidden) .product-stage { top: 20px; }
 .stage-word { position: absolute; left: 0; right: 0; top: 6%; z-index: 0; margin: 0; text-align: center; white-space: nowrap; font: 400 min(calc(165cqw / var(--len)), 34cqh)/.85 'Anton', sans-serif; letter-spacing: -.02em; text-transform: uppercase; color: #fff; user-select: none; animation: word-in .7s ease .1s both; }
 .stage-ring { position: absolute; left: 50%; top: 60%; z-index: 0; width: min(80cqw, 72cqh); aspect-ratio: 1; border: 3px dashed #ffffff5c; border-radius: 50%; translate: -50% -50%; animation: stage-spin 40s linear infinite; }
 .stage-photo { position: absolute; left: 8%; bottom: 6%; z-index: 1; width: 84%; height: 72%; object-fit: contain; object-position: bottom center; filter: drop-shadow(0 26px 24px #0006); animation: photo-in .8s cubic-bezier(.3, 1.4, .5, 1) .15s both, float 5s ease-in-out 1s infinite; }
@@ -566,4 +587,6 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
   .sprinkles, .landing-sparkles { display: none; }
   .shop, .carousel-item, .shop-dots button, .shop-discover svg { transition: none; }
   .btn, .card, .card-photo img, .slush, .toast { transition: none; }
+  .site-header, .header-logo, .site-header nav a, .bag-button, .bag-count, .bag-button:hover svg { animation: none; }
+  .site-header, .site-header nav a::before, .header-logo, .bag-button { transition: none; }
 }

@@ -55,6 +55,8 @@ export default function App() {
   const [bottom, setBottom] = useState(FLAVOURS[0].colour);
   const bagRef = useRef<HTMLDialogElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const headerRef = useRef<HTMLElement>(null);
+  const [nav, setNav] = useState({ scrolled: false, hidden: false });
 
   useEffect(() => {
     const sync = () => {
@@ -97,6 +99,34 @@ export default function App() {
     try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch { /* bag still works for this visit */ }
   }, [bag]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Nav: firms up once the page scrolls, tucks away while scrolling down, slides back on the way up,
+  // and fills a little progress line as you read.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      headerRef.current?.style.setProperty('--progress', room > 0 ? String(Math.min(1, y / room)) : '0');
+      const delta = y - lastY;
+      if (y > 16 && Math.abs(delta) < 8) return;
+      lastY = y;
+      const scrolled = y > 16;
+      const hidden = y > 180 && delta > 0;
+      setNav(prev => (prev.scrolled === scrolled && prev.hidden === hidden ? prev : { scrolled, hidden }));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   const count = bag.reduce((sum, line) => sum + line.qty, 0);
   const total = bag.reduce((sum, line) => sum + productById(line.productId)!.price * line.qty, 0);
@@ -177,7 +207,7 @@ export default function App() {
     <>
       <a className="skip-link" href="#content">Skip to content</a>
 
-      <header className={`site-header${route.page === 'shop' ? ' site-header-shop' : ''}`}>
+      <header ref={headerRef} className={`site-header${route.page === 'shop' ? ' site-header-shop' : ''}${nav.scrolled ? ' is-scrolled' : ''}${nav.hidden ? ' is-hidden' : ''}`}>
         <a href="#/" className="header-logo" aria-label={`${BRAND} home`}><Logo /></a>
         <nav aria-label="Sections">
           <a href="#/shop" aria-current={route.page === 'shop' ? 'page' : undefined}>Shop</a>
@@ -185,7 +215,7 @@ export default function App() {
           <a href="#visit">Visit us</a>
         </nav>
         <button type="button" className="bag-button" onClick={() => bagRef.current?.showModal()} aria-label={`Open your bag, ${count} items`}>
-          <ShoppingBag size={20} /><span className="bag-label">Bag</span><span className="bag-count">{count}</span>
+          <ShoppingBag size={20} /><span className="bag-label">Bag</span><span key={count} className="bag-count">{count}</span>
         </button>
       </header>
 
