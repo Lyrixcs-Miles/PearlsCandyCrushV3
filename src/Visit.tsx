@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
-import { ArrowUp, Heart, MapPin, MessageCircle, Navigation, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Heart, MapPin, MessageCircle, Navigation, ShoppingBag, Sparkles } from 'lucide-react';
 import Logo from './Logo';
 import { PRODUCTS, rand } from './products';
 import { ADDRESS, ADDRESS_NOTE, BRAND, MAPS_URL, TAGLINE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
 
 const image = (id: string) => PRODUCTS.find(p => p.id === id)!.image;
 const delay = (ms: number) => ({ '--d': `${ms}ms` } as CSSProperties);
+const PORTFOLIO_URL = 'https://portfolio.azhyre.co.za';
 const TICKER = ['Ice Pops', 'Slushies', 'Sweets Cups', 'Sweet Skewers', 'Cupcake Cups', 'Mix your own flavours'];
 
 export function Ticker() {
@@ -157,6 +158,15 @@ export function SiteFooter() {
           Back to top <ArrowUp size={16} />
         </button>
       </div>
+
+      <a className="footer-credit" href={PORTFOLIO_URL} target="_blank" rel="noopener" data-reveal="pop" style={delay(250)}>
+        <span className="credit-spark" aria-hidden="true"><Sparkles size={18} /></span>
+        <span className="credit-copy">
+          <strong>Want a website like this one?</strong>
+          <small>{PORTFOLIO_URL.replace('https://', '')}</small>
+        </span>
+        <span className="credit-cta">Get yours made <ArrowUpRight size={18} /></span>
+      </a>
     </footer>
   );
 }

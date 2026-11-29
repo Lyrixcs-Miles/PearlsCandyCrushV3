@@ -510,6 +510,24 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
 .footer-love { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-script); font-size: 19px; font-weight: 400; color: var(--pink); }
 .footer-top { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 2px solid var(--maroon); border-radius: 999px; background: none; color: var(--maroon); font: 700 15px var(--font-body); cursor: pointer; }
 .footer-top:hover { background: var(--maroon); color: #fff; }
+/* "Want a website like this?" strip linking to the developer's portfolio */
+.footer-credit { display: flex; align-items: center; gap: 14px; max-width: 1180px; margin: 22px auto 0; padding: 12px 12px 12px 14px; border-radius: 999px; background: var(--maroon); color: #fff; text-decoration: none; box-shadow: 0 6px 0 #4a0007; box-sizing: border-box; transition: transform .2s ease, box-shadow .2s ease; }
+.footer-credit:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #4a0007; }
+.footer-credit:active { transform: translateY(2px); box-shadow: 0 3px 0 #4a0007; }
+.credit-spark { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--pink); transition: rotate .5s cubic-bezier(.3, 1.6, .5, 1); }
+.footer-credit:hover .credit-spark { rotate: 180deg; }
+.credit-copy { display: grid; min-width: 0; line-height: 1.2; }
+.credit-copy strong { font-size: 18px; }
+.credit-copy small { font-size: 14px; opacity: .75; }
+.credit-cta { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; padding: 10px 18px; border-radius: 999px; background: #fff; color: var(--maroon); font-weight: 800; font-size: 16px; }
+.credit-cta svg { transition: translate .2s ease; }
+.footer-credit:hover .credit-cta svg { translate: 3px -3px; }
+@media (max-width: 560px) {
+  .footer-credit { flex-wrap: wrap; justify-content: center; gap: 10px; padding: 16px; border-radius: 24px; text-align: center; }
+  .credit-copy { justify-items: center; }
+  .credit-spark { display: none; }
+  .credit-cta { margin: 0; width: 100%; justify-content: center; box-sizing: border-box; }
+}
 
 @media (max-width: 900px) {
   .visit-inner { grid-template-columns: 1fr; }
