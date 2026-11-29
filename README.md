@@ -1,6 +1,6 @@
 # Pearl's Candy Crush Corner
 
-The online menu for Pearl's Candy Crush Corner: ice pops, slushies and sweet treats in Orlando West. Customers fill a bag and send the order to Pearl's on WhatsApp.
+**Version 2.** The online shop for Pearl's Candy Crush Corner: ice pops, slushies and sweet treats in Orlando West. A full-screen poster-style hero with a product carousel, product pages, a mix-your-own slushie builder, and a bag that sends the order to Pearl's on WhatsApp.
 
 Built with React, Vite and Tailwind CSS.
 
@@ -17,7 +17,7 @@ npm run build   # production build in dist/
 
 | What                             | Where                |
 | -------------------------------- | -------------------- |
-| Products, prices, descriptions   | `src/products.ts`    |
+| Products, prices, descriptions, hero colours | `src/products.ts`    |
 | Slushie flavours                 | `FLAVOURS` in `src/products.ts` |
 | WhatsApp number, address, tagline | `src/config.ts`     |
 | Product photos                   | `public/images/`     |

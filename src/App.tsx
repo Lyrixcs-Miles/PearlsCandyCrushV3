@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Heart, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
+import Hero from './Hero';
+import ProductPage from './ProductPage';
 import { FLAVOURS, PRODUCTS, rand, type Product } from './products';
 import { FlavourPicker, SlushieCup, flavourName } from './Slushie';
 import { ADDRESS, ADDRESS_NOTE, BRAND, MAPS_URL, TAGLINE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
 
 interface BagLine { key: string; productId: string; note?: string; qty: number; }
 
-const BAG_KEY = 'pearls-candy-bag';
+const BAG_KEY = 'pearls-candy-bag-v2';
 const MAX_QTY = 50;
 const productById = (id: string) => PRODUCTS.find(p => p.id === id);
+const productHref = (product: Product) => `#/treats/${product.id}`;
+const routeProduct = () => {
+  const match = window.location.hash.match(/^#\/treats\/([\w-]+)$/);
+  return match ? productById(match[1]) ?? null : null;
+};
 
 function loadBag(): BagLine[] {
   try {
@@ -31,12 +38,30 @@ function whatsappLink(lines: BagLine[], total: number) {
 }
 
 export default function App() {
+  const [product, setProduct] = useState<Product | null>(routeProduct);
   const [bag, setBag] = useState<BagLine[]>(loadBag);
   const [toast, setToast] = useState('');
   const [top, setTop] = useState(FLAVOURS[3].colour);
   const [bottom, setBottom] = useState(FLAVOURS[0].colour);
   const bagRef = useRef<HTMLDialogElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Hash routing: "#/treats/<id>" shows a product page; anything else is the home page
+  // (and "#menu", "#mix", "#visit" scroll to that section once home has rendered).
+  useEffect(() => {
+    const sync = () => {
+      const next = routeProduct();
+      setProduct(next);
+      const id = window.location.hash.slice(1);
+      if (!next && id && !id.startsWith('/')) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 30);
+      else if (!next) window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  useEffect(() => {
+    document.title = product ? `${product.name} | ${BRAND}` : BRAND;
+  }, [product]);
 
   useEffect(() => {
     try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch { /* bag still works for this visit */ }
@@ -46,16 +71,22 @@ export default function App() {
   const count = bag.reduce((sum, line) => sum + line.qty, 0);
   const total = bag.reduce((sum, line) => sum + productById(line.productId)!.price * line.qty, 0);
 
-  const add = (product: Product, note?: string) => {
-    const key = note ? `${product.id}:${note}` : product.id;
+  const add = (item: Product, qty = 1, note?: string, quiet = false) => {
+    const key = note ? `${item.id}:${note}` : item.id;
     setBag(previous => {
       const existing = previous.find(line => line.key === key);
-      if (existing) return previous.map(line => line.key === key ? { ...line, qty: Math.min(MAX_QTY, line.qty + 1) } : line);
-      return [...previous, { key, productId: product.id, note, qty: 1 }];
+      if (existing) return previous.map(line => line.key === key ? { ...line, qty: Math.min(MAX_QTY, line.qty + qty) } : line);
+      return [...previous, { key, productId: item.id, note, qty: Math.min(MAX_QTY, qty) }];
     });
-    setToast(`${product.name}${note ? ` (${note})` : ''} added to your bag`);
+    if (quiet) return;
+    setToast(`${qty > 1 ? `${qty} × ` : ''}${item.name}${note ? ` (${note})` : ''} added to your bag`);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 3200);
+  };
+  const buy = (item: Product, qty = 1, note?: string) => {
+    add(item, qty, note, true);
+    setToast('');
+    bagRef.current?.showModal();
   };
   const changeQty = (key: string, difference: number) =>
     setBag(previous => previous
@@ -64,14 +95,13 @@ export default function App() {
 
   const slushie = PRODUCTS.find(p => p.mixable)!;
   const mixNote = `${flavourName(top)} top, ${flavourName(bottom)} bottom`;
-  const hero = (id: string) => productById(id)!;
 
   return (
     <>
-      <a className="skip-link" href="#menu">Skip to the menu</a>
+      <a className="skip-link" href={product ? '#product-title' : '#menu'}>Skip to content</a>
 
       <header className="site-header">
-        <a href="#top" className="header-logo" aria-label={`${BRAND} home`}><Logo /></a>
+        <a href="#/" className="header-logo" aria-label={`${BRAND} home`}><Logo /></a>
         <nav aria-label="Sections">
           <a href="#menu">Menu</a>
           <a href="#mix">Mix a slushie</a>
@@ -82,80 +112,69 @@ export default function App() {
         </button>
       </header>
 
-      <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
-          <p className="hero-brand">{BRAND}</p>
-          <h1 id="hero-title" className="hero-title" aria-label="Candy Crush">
-            <span aria-hidden="true">Candy</span><span aria-hidden="true">Crush</span>
-          </h1>
-          <div className="hero-products" aria-hidden="true">
-            <img className="hero-cupcake" src={hero('cupcake-cup').image} alt="" />
-            <img className="hero-cup" src={hero('sweets-cup').image} alt="" />
-            <img className="hero-skewer" src={hero('sweet-skewer').image} alt="" />
-          </div>
-          <div className="hero-foot">
-            <p className="hero-tagline">{TAGLINE} <Heart size={22} /></p>
-            <p className="hero-lede">Ice pops, slushies and sweet treats in Orlando West. Fill your bag and send your order to us on WhatsApp.</p>
-            <div className="hero-actions">
-              <a href="#menu" className="btn btn-primary">See the menu <ArrowRight size={18} /></a>
-              <a href="#mix" className="btn btn-ghost">Mix a slushie</a>
+      {product ? (
+        <ProductPage product={product} onAdd={(item, qty, note) => add(item, qty, note)} onBuy={buy} productHref={productHref} />
+      ) : (
+        <main>
+          <Hero onBuy={item => buy(item)} productHref={productHref} />
+
+          <section id="menu" className="menu" aria-labelledby="menu-title">
+            <div className="section-head">
+              <p className="eyebrow"><Sparkles size={16} /> The menu</p>
+              <h2 id="menu-title">Pick your treats</h2>
             </div>
-          </div>
-        </section>
+            <ul className="menu-grid">
+              {PRODUCTS.map(item => (
+                <li key={item.id} className={`card${item.id === 'ice-pops' ? ' card-wide' : ''}`}>
+                  <a className="card-photo" href={productHref(item)} style={{ background: item.panel }} aria-label={`More about ${item.name}`}>
+                    <img src={item.image} alt={item.name} loading="lazy" />
+                    <span className="card-price">{rand(item.price)}<small>each</small></span>
+                  </a>
+                  <div className="card-body">
+                    <h3><a href={productHref(item)}>{item.name}</a>{item.subtitle && <span> ({item.subtitle})</span>}</h3>
+                    <p>{item.description}</p>
+                    <div className="card-actions">
+                      {item.mixable
+                        ? <a href="#mix" className="btn btn-primary">Choose flavours <ArrowRight size={18} /></a>
+                        : <button type="button" className="btn btn-primary" onClick={() => add(item)}><Plus size={18} /> Add to bag</button>}
+                      <a href={productHref(item)} className="card-more">Discover</a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <section id="menu" className="menu" aria-labelledby="menu-title">
-          <div className="section-head">
-            <p className="eyebrow"><Sparkles size={16} /> The menu</p>
-            <h2 id="menu-title">Pick your treats</h2>
-          </div>
-          <ul className="menu-grid">
-            {PRODUCTS.map(product => (
-              <li key={product.id} className={`card${product.id === 'ice-pops' ? ' card-wide' : ''}`}>
-                <div className="card-photo" style={{ background: product.panel }}>
-                  <img src={product.image} alt={product.name} loading="lazy" />
-                  <span className="card-price">{rand(product.price)}<small>each</small></span>
-                </div>
-                <div className="card-body">
-                  <h3>{product.name}{product.subtitle && <span> ({product.subtitle})</span>}</h3>
-                  <p>{product.description}</p>
-                  {product.mixable
-                    ? <a href="#mix" className="btn btn-primary">Choose flavours <ArrowRight size={18} /></a>
-                    : <button type="button" className="btn btn-primary" onClick={() => add(product)}><Plus size={18} /> Add to bag</button>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <section id="mix" className="mix" aria-labelledby="mix-title">
+            <div className="mix-copy">
+              <p className="badge">Slushies · {rand(slushie.price)} each</p>
+              <h2 id="mix-title">Mix your own flavours!</h2>
+              <p className="mix-hint">Choose a flavour for the top and another for the bottom.</p>
+              <FlavourPicker label="Top" value={top} onChange={setTop} />
+              <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
+              <button type="button" className="btn btn-primary btn-big" onClick={() => add(slushie, 1, mixNote)}>
+                <Plus size={20} /> Add slushie · {rand(slushie.price)}
+              </button>
+            </div>
+            <div className="mix-visual"><SlushieCup top={top} bottom={bottom} /></div>
+          </section>
+        </main>
+      )}
 
-        <section id="mix" className="mix" aria-labelledby="mix-title">
-          <div className="mix-copy">
-            <p className="badge">Slushies · {rand(slushie.price)} each</p>
-            <h2 id="mix-title">Mix your own flavours!</h2>
-            <p className="mix-hint">Choose a flavour for the top and another for the bottom.</p>
-            <FlavourPicker label="Top" value={top} onChange={setTop} />
-            <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
-            <button type="button" className="btn btn-primary btn-big" onClick={() => add(slushie, mixNote)}>
-              <Plus size={20} /> Add slushie · {rand(slushie.price)}
-            </button>
-          </div>
-          <div className="mix-visual"><SlushieCup top={top} bottom={bottom} /></div>
-        </section>
-
-        <section id="visit" className="visit" aria-labelledby="visit-title">
-          <h2 id="visit-title">Come say hi</h2>
-          <div className="visit-grid">
-            <a className="visit-card" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
-              <MapPin size={30} />
-              <span><strong>{ADDRESS}</strong><small>{ADDRESS_NOTE}</small></span>
-            </a>
-            <a className="visit-card" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={30} />
-              <span><strong>WhatsApp {WHATSAPP_DISPLAY}</strong><small>Send us your order</small></span>
-            </a>
-          </div>
-          <p className="support">Support Small Business <Heart size={20} fill="currentColor" /></p>
-        </section>
-      </main>
+      <section id="visit" className="visit" aria-labelledby="visit-title">
+        <h2 id="visit-title">Come say hi</h2>
+        <div className="visit-grid">
+          <a className="visit-card" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
+            <MapPin size={30} />
+            <span><strong>{ADDRESS}</strong><small>{ADDRESS_NOTE}</small></span>
+          </a>
+          <a className="visit-card" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={30} />
+            <span><strong>WhatsApp {WHATSAPP_DISPLAY}</strong><small>Send us your order</small></span>
+          </a>
+        </div>
+        <p className="support">Support Small Business <Heart size={20} fill="currentColor" /></p>
+      </section>
 
       <footer className="site-footer">
         <Logo className="footer-logo" />
@@ -184,19 +203,19 @@ export default function App() {
             <>
               <ul className="bag-lines">
                 {bag.map(line => {
-                  const product = productById(line.productId)!;
+                  const item = productById(line.productId)!;
                   return (
                     <li key={line.key}>
-                      <img src={product.image} alt="" style={{ background: product.panel }} />
+                      <img src={item.image} alt="" style={{ background: item.panel }} />
                       <div className="bag-line-info">
-                        <strong>{product.name}</strong>
+                        <strong>{item.name}</strong>
                         {line.note && <small>{line.note}</small>}
-                        <span>{rand(product.price * line.qty)}{line.qty > 1 && <em> · {rand(product.price)} each</em>}</span>
+                        <span>{rand(item.price * line.qty)}{line.qty > 1 && <em> · {rand(item.price)} each</em>}</span>
                       </div>
                       <div className="qty">
-                        <button type="button" aria-label={`Remove one ${product.name}`} onClick={() => changeQty(line.key, -1)}><Minus size={16} /></button>
-                        <output aria-label={`${product.name} quantity`}>{line.qty}</output>
-                        <button type="button" aria-label={`Add one ${product.name}`} disabled={line.qty >= MAX_QTY} onClick={() => changeQty(line.key, 1)}><Plus size={16} /></button>
+                        <button type="button" aria-label={`Remove one ${item.name}`} onClick={() => changeQty(line.key, -1)}><Minus size={16} /></button>
+                        <output aria-label={`${item.name} quantity`}>{line.qty}</output>
+                        <button type="button" aria-label={`Add one ${item.name}`} disabled={line.qty >= MAX_QTY} onClick={() => changeQty(line.key, 1)}><Plus size={16} /></button>
                       </div>
                     </li>
                   );
