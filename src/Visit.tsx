@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react';
 import { ArrowUp, Heart, MapPin, MessageCircle, Navigation, ShoppingBag, Sparkles } from 'lucide-react';
 import Logo from './Logo';
 import { PRODUCTS, rand } from './products';
 import { ADDRESS, ADDRESS_NOTE, BRAND, MAPS_URL, TAGLINE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
 
 const image = (id: string) => PRODUCTS.find(p => p.id === id)!.image;
+const delay = (ms: number) => ({ '--d': `${ms}ms` } as CSSProperties);
 const TICKER = ['Ice Pops', 'Slushies', 'Sweets Cups', 'Sweet Skewers', 'Cupcake Cups', 'Mix your own flavours'];
 
 export function Ticker() {
@@ -52,34 +54,34 @@ export function VisitSection() {
     <section id="visit" className="visit" aria-labelledby="visit-title">
       <div className="visit-inner">
         <div className="visit-copy">
-          <p className="visit-eyebrow"><Sparkles size={18} /> Find us in Orlando West</p>
-          <h2 id="visit-title">Come say hi</h2>
-          <p className="visit-lede">Pop in for an ice-cold slushie, or send us your order on WhatsApp.</p>
+          <p className="visit-eyebrow" data-reveal><Sparkles size={18} /> Find us in Orlando West</p>
+          <h2 id="visit-title" data-reveal style={delay(80)}>Come say hi</h2>
+          <p className="visit-lede" data-reveal style={delay(160)}>Pop in for an ice-cold slushie, or send us your order on WhatsApp.</p>
 
           <ul className="visit-contacts">
-            <li>
+            <li data-reveal style={delay(220)}>
               <span className="visit-icon"><MapPin size={24} /></span>
               <span><strong>{ADDRESS}</strong><small>{ADDRESS_NOTE}</small></span>
             </li>
-            <li>
+            <li data-reveal style={delay(300)}>
               <span className="visit-icon visit-icon-green"><MessageCircle size={24} /></span>
               <span><strong>WhatsApp {WHATSAPP_DISPLAY}</strong><small>Orders and questions</small></span>
             </li>
           </ul>
 
-          <div className="visit-actions">
+          <div className="visit-actions" data-reveal style={delay(380)}>
             <a className="btn btn-light" href={MAPS_URL} target="_blank" rel="noopener noreferrer"><Navigation size={18} /> Get directions</a>
             <a className="btn btn-whatsapp" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Chat on WhatsApp</a>
           </div>
 
           <ol className="visit-steps" aria-label="How to order">
-            <li><b>1</b><span>Pick your treats</span></li>
-            <li><b>2</b><span>Send it on WhatsApp</span></li>
-            <li><b>3</b><span>Enjoy!</span></li>
+            <li data-reveal="pop" style={delay(450)}><b>1</b><span>Pick your treats</span></li>
+            <li data-reveal="pop" style={delay(550)}><b>2</b><span>Send it on WhatsApp</span></li>
+            <li data-reveal="pop" style={delay(650)}><b>3</b><span>Enjoy!</span></li>
           </ol>
         </div>
 
-        <div className="visit-visual">
+        <div className="visit-visual" data-reveal="right" style={delay(150)}>
           <img className="visit-float visit-float-slushie" src={image('slushie')} alt="" aria-hidden="true" />
           <a className="visit-map" href={MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label="Open the shop location in Google Maps">
             <MapCard />
@@ -88,31 +90,48 @@ export function VisitSection() {
           <img className="visit-float visit-float-ice" src={image('ice-pops')} alt="" aria-hidden="true" />
         </div>
       </div>
-      <p className="support">Support Small Business <Heart size={22} fill="currentColor" /></p>
+      <p className="support" data-reveal>Support Small Business <Heart className="beat" size={22} fill="currentColor" /></p>
     </section>
   );
 }
 
+// Sprinkles drifting down behind the footer (decorative).
+const SPRINKLES = Array.from({ length: 16 }, (_, i) => ({
+  x: (i * 61) % 100,
+  colour: ['#E50862', '#FB6600', '#FAD002', '#0086F2', '#52C5FB', '#FAB4CE'][i % 6],
+  rotate: (i * 47) % 180,
+  duration: 11 + (i * 7) % 9,
+  delay: -((i * 3.7) % 18),
+}));
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <div className="sprinkles" aria-hidden="true">
+        {SPRINKLES.map((s, i) => (
+          <i key={i} style={{ left: `${s.x}%`, background: s.colour, '--r': `${s.rotate}deg`, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` } as CSSProperties} />
+        ))}
+      </div>
+
       <div className="footer-grid">
-        <div className="footer-brand">
+        <div className="footer-brand" data-reveal>
           <Logo className="footer-logo" />
           <p className="footer-tagline">{TAGLINE} ♡</p>
           <a className="btn btn-primary" href="#/shop"><ShoppingBag size={18} /> Shop the treats</a>
         </div>
 
-        <nav className="footer-col" aria-label="Treats">
+        <nav className="footer-col footer-treats" aria-label="Treats" data-reveal style={delay(100)}>
           <h3>Treats</h3>
           <ul>
-            {PRODUCTS.map(item => (
-              <li key={item.id}><a href={`#/treats/${item.id}`}><span>{item.name}</span><b>{rand(item.price)}</b></a></li>
+            {PRODUCTS.map((item, i) => (
+              <li key={item.id} data-reveal="pop" style={delay(160 + i * 70)}>
+                <a href={`#/treats/${item.id}`}><span>{item.name}</span><b>{rand(item.price)}</b></a>
+              </li>
             ))}
           </ul>
         </nav>
 
-        <div className="footer-col">
+        <div className="footer-col footer-find" data-reveal style={delay(200)}>
           <h3>Find us</h3>
           <ul>
             <li><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{ADDRESS}</a><small>{ADDRESS_NOTE}</small></li>
@@ -120,7 +139,7 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <nav className="footer-col" aria-label="Explore">
+        <nav className="footer-col footer-explore" aria-label="Explore" data-reveal style={delay(300)}>
           <h3>Explore</h3>
           <ul>
             <li><a href="#/">Home</a></li>
@@ -131,9 +150,9 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      <div className="footer-bottom">
+      <div className="footer-bottom" data-reveal style={delay(200)}>
         <p>© {new Date().getFullYear()} {BRAND}</p>
-        <p className="footer-love">Support Small Business <Heart size={14} fill="currentColor" /></p>
+        <p className="footer-love">Support Small Business <Heart className="beat" size={14} fill="currentColor" /></p>
         <button type="button" className="footer-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           Back to top <ArrowUp size={16} />
         </button>

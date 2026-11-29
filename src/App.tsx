@@ -78,6 +78,21 @@ export default function App() {
     document.title = route.page === 'product' ? `${route.product.name} | ${BRAND}` : route.page === 'shop' ? `Shop | ${BRAND}` : BRAND;
   }, [route]);
 
+  // Scroll-reveal: elements marked data-reveal fade/slide in the first time they come into view.
+  useEffect(() => {
+    const items = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('is-visible')); return; }
+    document.documentElement.classList.add('reveal-ready');
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    items.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [route]);
+
   useEffect(() => {
     try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch { /* bag still works for this visit */ }
   }, [bag]);

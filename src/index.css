@@ -335,6 +335,54 @@ a { color: inherit; }
   .footer-bottom { justify-content: center; text-align: center; }
 }
 
+/* Scroll-reveal (only hides things once the script has confirmed it can show them again) */
+.reveal-ready [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .6s ease var(--d, 0ms), transform .75s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms); }
+.reveal-ready [data-reveal="right"] { transform: translateX(48px) rotate(5deg); }
+.reveal-ready [data-reveal="pop"] { transform: scale(.6); }
+.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Footer extras */
+.site-footer { overflow: hidden; }
+.footer-grid, .footer-bottom { position: relative; z-index: 1; }
+.sprinkles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sprinkles i { position: absolute; top: -20px; width: 6px; height: 18px; border-radius: 6px; opacity: .55; animation: sprinkle-fall linear infinite; }
+@keyframes sprinkle-fall {
+  from { transform: translateY(0) rotate(var(--r)); }
+  to { transform: translateY(var(--fall, 760px)) rotate(calc(var(--r) + 360deg)); }
+}
+.beat { animation: beat 1.5s ease-in-out infinite; transform-origin: center; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+.footer-logo { transition: transform .3s; }
+.footer-logo:hover { animation: wiggle .7s ease-in-out; }
+@keyframes wiggle { 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(2deg); } }
+.footer-col li a:has(b) { transition: transform .2s; }
+.footer-col li a:has(b):hover { transform: translateX(4px); }
+.footer-top svg { transition: transform .2s; }
+.footer-top:hover svg { transform: translateY(-3px); }
+.visit-steps li { transition: transform .2s, background .2s; }
+.visit-steps li:hover { transform: translateY(-3px); background: #ffffff1f; }
+.visit-icon { transition: transform .3s; }
+.visit-contacts li:hover .visit-icon { transform: rotate(0deg) scale(1.08); }
+
+/* Compact footer on phones: chips for treats, one row of links, no repeated address */
+@media (max-width: 640px) {
+  .site-footer { padding: 56px 16px 22px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 26px; }
+  .footer-brand { justify-items: center; text-align: center; gap: 6px; }
+  .footer-logo { width: 170px; margin-left: 0; }
+  .footer-tagline { font-size: 21px; }
+  .footer-col h3 { text-align: center; font-size: 22px; margin-bottom: 10px; }
+  .footer-treats ul { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .footer-treats li:last-child { grid-column: 1 / -1; }
+  .footer-treats li a { max-width: none; align-items: baseline; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--pink-blush); }
+  .footer-col li a:has(b):hover { transform: translateY(-2px); }
+  .footer-find { display: none; }
+  .footer-explore h3 { display: none; }
+  .footer-explore ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .footer-explore a { display: inline-block; padding: 8px 14px; border: 2px solid var(--pink-soft); border-radius: 999px; font-size: 16px; }
+  .footer-bottom { flex-direction: column; gap: 10px; margin-top: 26px; padding-top: 16px; text-align: center; }
+}
+
 /* Toast */
 .toast { position: fixed; left: 50%; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 12px 12px 12px 20px; border-radius: 999px; background: var(--maroon); color: #fff; font-weight: 700; box-shadow: 0 12px 30px #0004; transform: translate(-50%, 140%); visibility: hidden; transition: transform .3s, visibility 0s .3s; box-sizing: border-box; }
 .toast-show { transform: translate(-50%, 0); visibility: visible; transition: transform .3s; }
@@ -389,7 +437,8 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .slushie-cup, .bag[open], .landing-stage img, .shop-word, .ticker-track, .map-pin, .visit-float { animation: none; }
+  .slushie-cup, .bag[open], .landing-stage img, .shop-word, .ticker-track, .map-pin, .visit-float, .beat, .footer-logo:hover { animation: none; }
+  .sprinkles { display: none; }
   .shop, .carousel-item, .shop-dots button, .shop-discover svg { transition: none; }
   .btn, .card, .card-photo img, .slush, .toast { transition: none; }
 }
