@@ -7,6 +7,8 @@ export interface Product {
   panel: string; // card background
   tint: string;  // hero background while this product is in front
   accent: string; // glow colour behind the product
+  bold: string;   // shop carousel background (white text sits on it)
+  word: string;   // giant word behind the product in the shop
   description: string;
   mixable?: boolean; // slushies: choose a top and bottom flavour
 }
@@ -20,6 +22,8 @@ export const PRODUCTS: Product[] = [
     panel: '#CFE6FF',
     tint: '#D6EBFF',
     accent: '#0086F2',
+    bold: '#1E6FD9',
+    word: 'Slushies',
     description: 'Crushed-ice slushie with a dome lid and straw. Pick one flavour for the top and another for the bottom.',
     mixable: true,
   },
@@ -31,6 +35,8 @@ export const PRODUCTS: Product[] = [
     panel: '#FFE0CC',
     tint: '#FFE3D1',
     accent: '#FB6600',
+    bold: '#8E0F3D',
+    word: 'Sweets',
     description: 'A big cup packed with sour rings, rainbow strips, marshmallows and more.',
   },
   {
@@ -41,6 +47,8 @@ export const PRODUCTS: Product[] = [
     panel: '#FBD3E0',
     tint: '#FCD9E6',
     accent: '#E50862',
+    bold: '#D10758',
+    word: 'Skewers',
     description: 'Sour rings, gummies and marshmallow stacked high on a stick.',
   },
   {
@@ -51,6 +59,8 @@ export const PRODUCTS: Product[] = [
     panel: '#FFE9F1',
     tint: '#FDE6EF',
     accent: '#F25C94',
+    bold: '#13857D',
+    word: 'Cupcakes',
     description: 'A cupcake liner filled with sugary sweets, wrapped and tied with a twist.',
   },
   {
@@ -62,6 +72,8 @@ export const PRODUCTS: Product[] = [
     panel: '#FFF1B8',
     tint: '#FFF0BF',
     accent: '#FAD002',
+    bold: '#C95F00',
+    word: 'Ice Pops',
     description: 'The classic kasi ice in a bag. Grab a few colours.',
   },
 ];

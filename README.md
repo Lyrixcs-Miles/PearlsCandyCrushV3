@@ -1,6 +1,6 @@
 # Pearl's Candy Crush Corner
 
-**Version 2.** The online shop for Pearl's Candy Crush Corner: ice pops, slushies and sweet treats in Orlando West. A full-screen poster-style hero with a product carousel, product pages, a mix-your-own slushie builder, and a bag that sends the order to Pearl's on WhatsApp.
+**Version 3.** The online shop for Pearl's Candy Crush Corner: ice pops, slushies and sweet treats in Orlando West. A poster-style landing page leads to a full-screen shop carousel (Buy now / Discover it), product pages, a mix-your-own slushie builder, and a bag that sends the order to Pearl's on WhatsApp.
 
 Built with React, Vite and Tailwind CSS.
 

@@ -1,22 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Heart, MapPin, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import Logo from './Logo';
-import Hero from './Hero';
+import Landing from './Landing';
+import Shop from './Shop';
 import ProductPage from './ProductPage';
 import { FLAVOURS, PRODUCTS, rand, type Product } from './products';
 import { FlavourPicker, SlushieCup, flavourName } from './Slushie';
 import { ADDRESS, ADDRESS_NOTE, BRAND, MAPS_URL, TAGLINE, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from './config';
 
 interface BagLine { key: string; productId: string; note?: string; qty: number; }
+type Route = { page: 'landing' } | { page: 'shop'; id?: string } | { page: 'product'; product: Product };
 
-const BAG_KEY = 'pearls-candy-bag-v2';
+const BAG_KEY = 'pearls-candy-bag-v3';
 const MAX_QTY = 50;
 const productById = (id: string) => PRODUCTS.find(p => p.id === id);
 const productHref = (product: Product) => `#/treats/${product.id}`;
-const routeProduct = () => {
-  const match = window.location.hash.match(/^#\/treats\/([\w-]+)$/);
-  return match ? productById(match[1]) ?? null : null;
-};
+
+// "#/" landing · "#/shop" or "#/shop/<id>" carousel · "#/treats/<id>" product page.
+function readRoute(): Route {
+  const hash = window.location.hash;
+  const treat = hash.match(/^#\/treats\/([\w-]+)$/);
+  const found = treat ? productById(treat[1]) : undefined;
+  if (found) return { page: 'product', product: found };
+  const shop = hash.match(/^#\/shop(?:\/([\w-]+))?$/);
+  if (shop) return { page: 'shop', id: shop[1] };
+  return { page: 'landing' };
+}
 
 function loadBag(): BagLine[] {
   try {
@@ -38,7 +47,7 @@ function whatsappLink(lines: BagLine[], total: number) {
 }
 
 export default function App() {
-  const [product, setProduct] = useState<Product | null>(routeProduct);
+  const [route, setRoute] = useState<Route>(readRoute);
   const [bag, setBag] = useState<BagLine[]>(loadBag);
   const [toast, setToast] = useState('');
   const [top, setTop] = useState(FLAVOURS[3].colour);
@@ -46,22 +55,27 @@ export default function App() {
   const bagRef = useRef<HTMLDialogElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Hash routing: "#/treats/<id>" shows a product page; anything else is the home page
-  // (and "#menu", "#mix", "#visit" scroll to that section once home has rendered).
   useEffect(() => {
     const sync = () => {
-      const next = routeProduct();
-      setProduct(next);
       const id = window.location.hash.slice(1);
-      if (!next && id && !id.startsWith('/')) setTimeout(() => document.getElementById(id)?.scrollIntoView(), 30);
-      else if (!next) window.scrollTo({ top: 0 });
+      // Plain section links ("#mix", "#visit", "#menu") scroll on the current page when the
+      // section is there; otherwise they open the landing page and scroll there.
+      if (id && !id.startsWith('/')) {
+        const here = document.getElementById(id);
+        if (here) { here.scrollIntoView(); return; }
+        setRoute({ page: 'landing' });
+        setTimeout(() => document.getElementById(id)?.scrollIntoView(), 30);
+        return;
+      }
+      setRoute(readRoute());
+      window.scrollTo({ top: 0 });
     };
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
   useEffect(() => {
-    document.title = product ? `${product.name} | ${BRAND}` : BRAND;
-  }, [product]);
+    document.title = route.page === 'product' ? `${route.product.name} | ${BRAND}` : route.page === 'shop' ? `Shop | ${BRAND}` : BRAND;
+  }, [route]);
 
   useEffect(() => {
     try { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); } catch { /* bag still works for this visit */ }
@@ -96,14 +110,59 @@ export default function App() {
   const slushie = PRODUCTS.find(p => p.mixable)!;
   const mixNote = `${flavourName(top)} top, ${flavourName(bottom)} bottom`;
 
+  const menu = (
+    <section id="menu" className="menu" aria-labelledby="menu-title">
+      <div className="section-head">
+        <p className="eyebrow"><Sparkles size={16} /> The full menu</p>
+        <h2 id="menu-title">All the treats</h2>
+      </div>
+      <ul className="menu-grid">
+        {PRODUCTS.map(item => (
+          <li key={item.id} className={`card${item.id === 'ice-pops' ? ' card-wide' : ''}`}>
+            <a className="card-photo" href={productHref(item)} style={{ background: item.panel }} aria-label={`More about ${item.name}`}>
+              <img src={item.image} alt={item.name} loading="lazy" />
+              <span className="card-price">{rand(item.price)}<small>each</small></span>
+            </a>
+            <div className="card-body">
+              <h3><a href={productHref(item)}>{item.name}</a>{item.subtitle && <span> ({item.subtitle})</span>}</h3>
+              <p>{item.description}</p>
+              <div className="card-actions">
+                {item.mixable
+                  ? <a href={productHref(item)} className="btn btn-primary">Choose flavours <ArrowRight size={18} /></a>
+                  : <button type="button" className="btn btn-primary" onClick={() => add(item)}><Plus size={18} /> Add to bag</button>}
+                <a href={productHref(item)} className="card-more">Discover</a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  const mixer = (
+    <section id="mix" className="mix" aria-labelledby="mix-title">
+      <div className="mix-copy">
+        <p className="badge">Slushies · {rand(slushie.price)} each</p>
+        <h2 id="mix-title">Mix your own flavours!</h2>
+        <p className="mix-hint">Choose a flavour for the top and another for the bottom.</p>
+        <FlavourPicker label="Top" value={top} onChange={setTop} />
+        <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
+        <button type="button" className="btn btn-primary btn-big" onClick={() => add(slushie, 1, mixNote)}>
+          <Plus size={20} /> Add slushie · {rand(slushie.price)}
+        </button>
+      </div>
+      <div className="mix-visual"><SlushieCup top={top} bottom={bottom} /></div>
+    </section>
+  );
+
   return (
     <>
-      <a className="skip-link" href={product ? '#product-title' : '#menu'}>Skip to content</a>
+      <a className="skip-link" href="#content">Skip to content</a>
 
-      <header className="site-header">
+      <header className={`site-header${route.page === 'shop' ? ' site-header-shop' : ''}`}>
         <a href="#/" className="header-logo" aria-label={`${BRAND} home`}><Logo /></a>
         <nav aria-label="Sections">
-          <a href="#menu">Menu</a>
+          <a href="#/shop" aria-current={route.page === 'shop' ? 'page' : undefined}>Shop</a>
           <a href="#mix">Mix a slushie</a>
           <a href="#visit">Visit us</a>
         </nav>
@@ -112,54 +171,21 @@ export default function App() {
         </button>
       </header>
 
-      {product ? (
-        <ProductPage product={product} onAdd={(item, qty, note) => add(item, qty, note)} onBuy={buy} productHref={productHref} />
-      ) : (
-        <main>
-          <Hero onBuy={item => buy(item)} productHref={productHref} />
-
-          <section id="menu" className="menu" aria-labelledby="menu-title">
-            <div className="section-head">
-              <p className="eyebrow"><Sparkles size={16} /> The menu</p>
-              <h2 id="menu-title">Pick your treats</h2>
-            </div>
-            <ul className="menu-grid">
-              {PRODUCTS.map(item => (
-                <li key={item.id} className={`card${item.id === 'ice-pops' ? ' card-wide' : ''}`}>
-                  <a className="card-photo" href={productHref(item)} style={{ background: item.panel }} aria-label={`More about ${item.name}`}>
-                    <img src={item.image} alt={item.name} loading="lazy" />
-                    <span className="card-price">{rand(item.price)}<small>each</small></span>
-                  </a>
-                  <div className="card-body">
-                    <h3><a href={productHref(item)}>{item.name}</a>{item.subtitle && <span> ({item.subtitle})</span>}</h3>
-                    <p>{item.description}</p>
-                    <div className="card-actions">
-                      {item.mixable
-                        ? <a href="#mix" className="btn btn-primary">Choose flavours <ArrowRight size={18} /></a>
-                        : <button type="button" className="btn btn-primary" onClick={() => add(item)}><Plus size={18} /> Add to bag</button>}
-                      <a href={productHref(item)} className="card-more">Discover</a>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section id="mix" className="mix" aria-labelledby="mix-title">
-            <div className="mix-copy">
-              <p className="badge">Slushies · {rand(slushie.price)} each</p>
-              <h2 id="mix-title">Mix your own flavours!</h2>
-              <p className="mix-hint">Choose a flavour for the top and another for the bottom.</p>
-              <FlavourPicker label="Top" value={top} onChange={setTop} />
-              <FlavourPicker label="Bottom" value={bottom} onChange={setBottom} />
-              <button type="button" className="btn btn-primary btn-big" onClick={() => add(slushie, 1, mixNote)}>
-                <Plus size={20} /> Add slushie · {rand(slushie.price)}
-              </button>
-            </div>
-            <div className="mix-visual"><SlushieCup top={top} bottom={bottom} /></div>
-          </section>
-        </main>
-      )}
+      <div id="content">
+        {route.page === 'product' ? (
+          <ProductPage product={route.product} onAdd={(item, qty, note) => add(item, qty, note)} onBuy={buy} productHref={productHref} />
+        ) : route.page === 'shop' ? (
+          <main>
+            <Shop startId={route.id} onBuy={item => buy(item)} productHref={productHref} />
+            {menu}
+          </main>
+        ) : (
+          <main>
+            <Landing />
+            {mixer}
+          </main>
+        )}
+      </div>
 
       <section id="visit" className="visit" aria-labelledby="visit-title">
         <h2 id="visit-title">Come say hi</h2>
@@ -197,7 +223,7 @@ export default function App() {
             <div className="bag-empty">
               <ShoppingBag size={40} />
               <p>Your bag is empty.</p>
-              <a href="#menu" className="btn btn-primary" onClick={() => bagRef.current?.close()}>Browse the menu</a>
+              <a href="#/shop" className="btn btn-primary" onClick={() => bagRef.current?.close()}>Go to the shop</a>
             </div>
           ) : (
             <>

@@ -29,7 +29,7 @@ export default function ProductPage({ product, onAdd, onBuy, productHref }: Prod
 
   return (
     <main className="product" style={style}>
-      <a href="#/" className="back-link"><ArrowLeft size={18} /> Back to the shop</a>
+      <a href={`#/shop/${product.id}`} className="back-link"><ArrowLeft size={18} /> Back to the shop</a>
 
       <section className="product-main" aria-labelledby="product-title">
         <div className="product-photo">
