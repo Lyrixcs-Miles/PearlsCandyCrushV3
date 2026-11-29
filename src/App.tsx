@@ -191,7 +191,7 @@ export default function App() {
 
       <div id="content">
         {route.page === 'product' ? (
-          <ProductPage product={route.product} onAdd={(item, qty, note) => add(item, qty, note)} onBuy={buy} productHref={productHref} />
+          <ProductPage product={route.product} onAdd={(item, qty, note, quiet) => add(item, qty, note, quiet)} onBuy={buy} productHref={productHref} />
         ) : route.page === 'shop' ? (
           <main>
             <Shop startId={route.id} onBuy={item => buy(item)} productHref={productHref} />

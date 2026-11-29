@@ -11,11 +11,15 @@ export interface Product {
   word: string;   // giant word behind the product in the shop
   description: string;
   mixable?: boolean; // slushies: choose a top and bottom flavour
+  inside: string[]; // quick highlights shown as chips on the product page
+  pair: string;     // id of the treat suggested as a combo
 }
 
 export const PRODUCTS: Product[] = [
   {
     id: 'slushie',
+    inside: ['Crushed ice', 'Dome lid & straw', 'Two flavours, your pick'],
+    pair: 'sweets-cup',
     name: 'Slushie',
     price: 10,
     image: 'images/slushie.webp',
@@ -29,6 +33,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'sweets-cup',
+    inside: ['Sour rings', 'Rainbow strips', 'Marshmallows', 'And more'],
+    pair: 'sweet-skewer',
     name: 'Sweets Cup',
     price: 20,
     image: 'images/sweets-cup.webp',
@@ -41,6 +47,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'sweet-skewer',
+    inside: ['Sour rings', 'Gummies', 'Marshmallow'],
+    pair: 'ice-pops',
     name: 'Sweet Skewer',
     price: 10,
     image: 'images/sweet-skewer.webp',
@@ -53,6 +61,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'cupcake-cup',
+    inside: ['Sugary sweets', 'Cupcake liner', 'Wrapped & tied'],
+    pair: 'sweet-skewer',
     name: 'Cupcake Cup',
     price: 5,
     image: 'images/cupcake-cup.webp',
@@ -65,6 +75,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'ice-pops',
+    inside: ['Kasi classic', 'Lots of colours', 'Ice cold'],
+    pair: 'cupcake-cup',
     name: 'Ice Pops',
     subtitle: 'Kasi Ice',
     price: 1,
