@@ -636,3 +636,59 @@ body:has(.buybar) .site-footer { padding-bottom: 100px; }
   .site-header, .header-logo, .site-header nav a, .bag-button, .bag-count, .bag-button:hover svg { animation: none; }
   .site-header, .site-header nav a::before, .header-logo, .bag-button { transition: none; }
 }
+
+/* iPhone / iPad (Safari): pictures that carry a filter AND move get re-drawn blurry or briefly drop
+   out. Keep them crisp by dropping the filter on the moving ones (still pictures keep their shadow). */
+@supports (-webkit-touch-callout: none) {
+  .carousel-item, .landing-stage img, .stage-photo, .slushie-cup, .visit-float { filter: none; }
+}
+
+/* Older iPhones (iOS 15 and below) don't know container units (cqw/cqh) or @container, so the
+   poster, carousel and stage pictures lost their sizes. Same layout, measured from the screen instead. */
+@supports not (width: 1cqw) {
+  :root {
+    --lw: calc(100vw - 2 * clamp(14px, 3vw, 44px));
+    --lh: calc(100svh - var(--nav-space) - 190px);
+    --sw: calc(100vw - 2 * clamp(14px, 3vw, 48px));
+    --sh: calc(100svh - var(--nav-space) - 170px);
+  }
+  .hero-glow { width: min(calc(var(--lw) * .8), calc(var(--lh) * 1.05)); }
+  .landing-title { font-size: min(calc(var(--lw) * .41), calc(var(--lh) * .57)); }
+  .landing-cup { width: min(calc(var(--lw) * .46), calc(var(--lh) * .62)); }
+  .landing-cupcake { width: min(calc(var(--lw) * .3), calc(var(--lh) * .54)); }
+  .landing-skewer { width: min(calc(var(--lw) * .25), calc(var(--lh) * .58)); }
+  .shop-word { font-size: min(calc(var(--sw) * 1.9 / var(--len)), calc(var(--sh) * .36)); }
+  .carousel-item[data-offset="0"] { --w: min(calc(var(--sw) * .62), calc(var(--sh) * 1.2)); }
+  .carousel-item[data-offset="-1"], .carousel-item[data-offset="1"] { --w: min(calc(var(--sw) * .24), calc(var(--sh) * .48)); }
+  .carousel-item[data-offset="-2"], .carousel-item[data-offset="2"] { --w: min(calc(var(--sw) * .15), calc(var(--sh) * .3)); }
+  .stage-word { font-size: min(calc(min(46vw, 560px) * 1.65 / var(--len)), calc(var(--stage-h) * .34)); }
+  .stage-ring { width: min(calc(min(46vw, 560px) * .8), calc(var(--stage-h) * .72)); }
+  @media (min-width: 1025px) {
+    .carousel-item[data-offset="0"] { --w: min(calc(var(--sw) * .4), calc(var(--sh) * 1.1)); }
+    .carousel-item[data-offset="-1"], .carousel-item[data-offset="1"] { --w: min(calc(var(--sw) * .18), calc(var(--sh) * .4)); }
+    .carousel-item[data-offset="-2"], .carousel-item[data-offset="2"] { --w: min(calc(var(--sw) * .12), calc(var(--sh) * .26)); }
+  }
+  @media (max-width: 760px) {
+    :root { --lh: calc(100svh - var(--nav-space) - 150px); --sh: calc(100svh - var(--nav-space) - 40px); }
+    .carousel-item[data-offset="-1"], .carousel-item[data-offset="1"] { --w: min(calc(var(--sw) * .22), calc(var(--sh) * .44)); }
+    .stage-word { font-size: min(calc((100vw - 32px) * 1.65 / var(--len)), calc(min(40svh, 320px) * .34)); }
+    .stage-ring { width: min(calc((100vw - 32px) * .8), calc(min(40svh, 320px) * .72)); }
+  }
+  /* The tall-phone poster layout normally comes from @container (aspect-ratio < .85) */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .landing-title { justify-content: flex-start; padding-top: calc(var(--lh) * .04); }
+    .landing-cup { height: 72%; width: calc(var(--lw) * .64); }
+    .landing-cupcake { height: 34%; width: calc(var(--lw) * .36); left: 0; }
+    .landing-skewer { height: 58%; width: calc(var(--lw) * .26); right: 0; }
+  }
+}
+
+/* Safari before 16.2 has no color-mix(): give the colour-blended surfaces plain fallbacks */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .site-header { background: #FCEBE1b3; }
+  .site-header-shop { background: #FCEBE1d1; }
+  .site-header.is-scrolled { background: #FCEBE1f0; }
+  .product-stage { background: var(--stage); box-shadow: 0 26px 50px -26px #0006; }
+  .product-inside li { box-shadow: 0 3px 0 #0001; }
+  .product-more a { box-shadow: 0 6px 0 #0003; }
+}
