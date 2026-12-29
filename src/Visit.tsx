@@ -159,14 +159,14 @@ export function SiteFooter() {
         </button>
       </div>
 
-      <a className="footer-credit" href={PORTFOLIO_URL} target="_blank" rel="noopener" data-reveal="pop" style={delay(250)}>
+      <div className="footer-credit" data-reveal="pop" style={delay(250)}>
         <span className="credit-spark" aria-hidden="true"><Sparkles size={18} /></span>
         <span className="credit-copy">
           <strong>Want a website like this one?</strong>
-          <small>Site by <b>Azhyre</b> · {PORTFOLIO_URL.replace('https://', '')}</small>
+          <small>Site by <b><a href="https://github.com/Lyrixcs-Miles" target="_blank" rel="noopener">Lyrixcs Miles</a> &amp; <a href="https://azhyre.co.za" target="_blank" rel="noopener">AZHYRE</a></b> · {PORTFOLIO_URL.replace('https://', '')}</small>
         </span>
-        <span className="credit-cta">Get yours made <ArrowUpRight size={18} /></span>
-      </a>
+        <a className="credit-cta" href={PORTFOLIO_URL} target="_blank" rel="noopener">Get yours made <ArrowUpRight size={18} /></a>
+      </div>
     </footer>
   );
 }

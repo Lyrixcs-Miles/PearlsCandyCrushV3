@@ -32,3 +32,7 @@ The bag is saved in the visitor's browser. **Send order on WhatsApp** opens What
 ## Deployment
 
 `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`.
+
+## Website credit
+
+The card under the contact details (`src/Visit.tsx`) links "Lyrixcs Miles" to GitHub, "AZHYRE" to azhyre.co.za and the button to portfolio.azhyre.co.za. Added 29 December 2026.
